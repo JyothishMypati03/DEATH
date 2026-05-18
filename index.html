@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मरण — Marana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --void:#050403;
+  --deep:#0a0806;
+  --coal:#111009;
+  --smoke:#1e1c18;
+  --ash:#2e2b25;
+  --mist:#4a4640;
+  --dust:#6e6860;
+  --bone:#b8ad9e;
+  --parchment:#e8dfd0;
+  --cream:#f5efe4;
+  --ember:#9b2f08;
+  --flame:#c44015;
+  --fire:#e05c1a;
+  --blaze:#f07828;
+  --spark:#f5a040;
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{background:var(--void);color:var(--parchment);font-family:'Cormorant Garamond',serif;cursor:none;overflow-x:hidden;}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--fire);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+#cur-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(224,92,26,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+
+/* FIRE CANVAS */
+#fc{position:fixed;bottom:0;left:0;right:0;height:300px;pointer-events:none;z-index:2;opacity:.55;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center;}
+nav::after{content:'';position:absolute;bottom:0;left:4rem;right:4rem;height:1px;background:linear-gradient(90deg,transparent,rgba(224,92,26,.25),transparent);}
+.nav-logo{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.5em;color:var(--fire);text-transform:uppercase;text-decoration:none;}
+.nav-links{display:flex;gap:3rem;list-style:none;}
+.nav-links a{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.35em;color:var(--dust);text-decoration:none;text-transform:uppercase;transition:color .4s;}
+.nav-links a:hover{color:var(--fire);}
+
+/* HERO */
+.hero{height:100vh;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 8vh;overflow:hidden;}
+.h-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cormorant Garamond',serif;font-size:clamp(16rem,26vw,34rem);font-weight:300;color:transparent;-webkit-text-stroke:1px rgba(224,92,26,.055);pointer-events:none;white-space:nowrap;line-height:1;letter-spacing:-.02em;animation:breathe 8s ease-in-out infinite;z-index:3;}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.025);}}
+.h-glow{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);width:900px;height:900px;background:radial-gradient(ellipse,rgba(180,60,10,.11) 0%,transparent 65%);pointer-events:none;z-index:3;animation:pglow 4s ease-in-out infinite;}
+@keyframes pglow{0%,100%{opacity:.7;}50%{opacity:1;}}
+.h-rule{position:absolute;left:4rem;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent 10%,rgba(224,92,26,.18) 40%,rgba(224,92,26,.18) 60%,transparent 90%);z-index:4;}
+.h-rule::after{content:'';position:absolute;top:50%;left:-2px;width:5px;height:5px;background:var(--fire);border-radius:50%;transform:translateY(-50%);box-shadow:0 0 14px var(--fire),0 0 35px var(--ember);}
+.h-content{position:relative;z-index:5;padding:0 4rem 0 8rem;}
+.h-eye{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.5em;color:var(--fire);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;gap:1.5rem;}
+.h-eye::before{content:'';display:block;width:40px;height:1px;background:var(--fire);}
+.h-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,8.5vw,9.5rem);font-weight:300;line-height:.95;letter-spacing:-.025em;margin-bottom:3rem;color:var(--cream);}
+.h-title .l1{display:block;}
+.h-title .l2{display:block;font-style:italic;color:transparent;-webkit-text-stroke:1px var(--fire);padding-left:4rem;}
+.h-title .l3{display:block;color:var(--dust);padding-left:9rem;font-size:clamp(.85rem,1.3vw,1.1rem);font-style:normal;font-family:'Cinzel',serif;font-weight:400;letter-spacing:.25em;-webkit-text-stroke:0;padding-top:2.5rem;line-height:1.7;max-width:540px;}
+.h-btm{position:absolute;bottom:3rem;right:4rem;z-index:5;}
+.h-scroll{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.5em;color:var(--mist);text-transform:uppercase;display:flex;align-items:center;gap:1rem;justify-content:flex-end;}
+.sl{width:60px;height:1px;background:linear-gradient(to right,transparent,var(--mist));position:relative;overflow:hidden;}
+.sl::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--fire);animation:sla 2s ease-in-out infinite;}
+@keyframes sla{to{left:100%;}}
+
+/* TICKER */
+.ticker-wrap{background:var(--deep);padding:5rem 0;border-top:1px solid rgba(224,92,26,.1);border-bottom:1px solid rgba(224,92,26,.1);overflow:hidden;position:relative;z-index:10;}
+.ticker-track{display:flex;gap:5rem;align-items:center;animation:tick 35s linear infinite;width:max-content;white-space:nowrap;}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ti{font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,2vw,1.8rem);font-style:italic;font-weight:300;color:var(--ash);flex-shrink:0;}
+.ti.on{color:var(--parchment);}
+.ts-sep{color:var(--ember);font-size:.75rem;flex-shrink:0;}
+
+/* SECTION LABELS */
+.s-lbl{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.6em;text-transform:uppercase;color:var(--fire);margin-bottom:1.2rem;display:flex;align-items:center;gap:1.5rem;}
+.s-lbl::before{content:'';display:block;width:30px;height:1px;background:var(--fire);}
+.s-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.8vw,4.2rem);font-weight:300;line-height:1.1;color:var(--cream);}
+.s-ttl em{font-style:italic;color:var(--fire);}
+.s-ttl strong{font-weight:300;-webkit-text-stroke:1px rgba(224,92,26,.55);color:transparent;}
+
+/* QUOTES */
+.quotes{background:var(--void);padding:10rem 4rem;position:relative;z-index:10;}
+.quotes::before{content:'';position:absolute;top:0;left:0;right:0;height:500px;background:radial-gradient(ellipse at 20% 0%,rgba(155,47,8,.07) 0%,transparent 55%);pointer-events:none;}
+.q-grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:1px;background:rgba(224,92,26,.07);margin-top:5rem;border:1px solid rgba(224,92,26,.07);}
+.qc{background:var(--void);padding:3.5rem;position:relative;overflow:hidden;transition:background .6s;cursor:default;}
+.qc:hover{background:var(--deep);}
+.qc::before{content:'"';position:absolute;top:-1rem;left:2rem;font-family:'Cormorant Garamond',serif;font-size:11rem;line-height:1;color:rgba(224,92,26,.04);pointer-events:none;transition:color .6s;}
+.qc:hover::before{color:rgba(224,92,26,.08);}
+.qc::after{content:'';position:absolute;left:0;bottom:0;width:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--blaze));transition:width .5s ease;}
+.qc:hover::after{width:100%;}
+.qc.feat{grid-column:span 2;background:var(--coal);border:1px solid rgba(224,92,26,.1);}
+.qc.feat .qt{font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.65;}
+.qt{font-family:'IM Fell DW Pica',serif;font-size:clamp(.92rem,1.25vw,1.05rem);font-style:italic;color:var(--bone);line-height:1.9;margin-bottom:2rem;position:relative;z-index:1;}
+.qth{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.4em;text-transform:uppercase;color:var(--fire);display:flex;align-items:center;gap:.8rem;}
+.qth::before{content:'';display:block;width:20px;height:1px;background:var(--fire);}
+
+/* PULLQUOTE */
+.pq{background:var(--coal);padding:10rem 8rem;text-align:center;position:relative;z-index:10;overflow:hidden;}
+.pq::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(155,47,8,.11) 0%,transparent 50%),radial-gradient(ellipse at 70% 50%,rgba(155,47,8,.07) 0%,transparent 50%);}
+.pq::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(224,92,26,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(224,92,26,.035) 1px,transparent 1px);background-size:80px 80px;}
+.pq-inner{position:relative;z-index:1;max-width:900px;margin:0 auto;}
+.pq-orn{font-size:5rem;color:var(--ember);line-height:1;margin-bottom:2rem;opacity:.6;font-family:'Cormorant Garamond',serif;}
+.pq-txt{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,3.2vw,2.9rem);font-weight:300;font-style:italic;color:var(--cream);line-height:1.35;margin-bottom:2.5rem;}
+.pq-txt em{color:var(--blaze);font-style:italic;}
+.pq-att{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;color:var(--mist);}
+
+/* TEACHINGS */
+.teachings{background:var(--void);padding:10rem 4rem;position:relative;z-index:10;}
+.t-inner{display:grid;grid-template-columns:360px 1fr;gap:8rem;align-items:start;margin-top:5rem;}
+.t-sticky{position:sticky;top:120px;}
+.t-sticky-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,2.8vw,3rem);font-weight:300;line-height:1.2;color:var(--cream);margin-bottom:2rem;}
+.t-sticky-ttl em{color:var(--fire);font-style:italic;}
+.t-sticky-body{font-size:.95rem;color:var(--dust);line-height:1.9;font-weight:300;}
+.t-list{display:flex;flex-direction:column;}
+.t-item{padding:3rem 0;border-bottom:1px solid rgba(255,255,255,.04);display:grid;grid-template-columns:55px 1fr;gap:2.5rem;position:relative;cursor:default;}
+.t-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(224,92,26,.035);transition:width .4s;pointer-events:none;}
+.t-item:hover::before{width:100%;}
+.t-num{font-family:'Cinzel',serif;font-size:.65rem;color:var(--ember);letter-spacing:.1em;padding-top:.4rem;}
+.t-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,1.6vw,1.5rem);font-weight:500;color:var(--parchment);margin-bottom:.8rem;line-height:1.2;}
+.t-txt{font-size:.9rem;color:var(--dust);line-height:1.9;font-weight:300;}
+.t-txt em{color:var(--bone);font-style:italic;}
+
+/* GLOSSARY */
+.glossary{background:var(--coal);padding:10rem 4rem;position:relative;z-index:10;overflow:hidden;}
+.glossary::before{content:'';position:absolute;top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;border:1px solid rgba(224,92,26,.055);}
+.glossary::after{content:'';position:absolute;top:-300px;right:-300px;width:800px;height:800px;border-radius:50%;border:1px solid rgba(224,92,26,.03);}
+.g-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(224,92,26,.06);margin-top:5rem;position:relative;z-index:1;}
+.gi{background:var(--coal);padding:3rem 3.5rem;position:relative;overflow:hidden;transition:background .5s;cursor:default;}
+.gi:hover{background:var(--smoke);}
+.gi-san{position:absolute;top:1.5rem;right:2rem;font-size:3.5rem;color:rgba(224,92,26,.065);font-family:'Cormorant Garamond',serif;line-height:1;pointer-events:none;transition:color .5s;}
+.gi:hover .gi-san{color:rgba(224,92,26,.12);}
+.gi-name{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.15em;color:var(--fire);margin-bottom:.35rem;text-transform:uppercase;}
+.gi-orig{font-family:'Cormorant Garamond',serif;font-size:.85rem;font-style:italic;color:var(--mist);margin-bottom:1.2rem;}
+.gi-desc{font-size:.9rem;color:var(--dust);line-height:1.85;font-weight:300;}
+.gi-desc em{color:var(--bone);font-style:italic;}
+
+/* FIRE SECTION */
+.fs{position:relative;z-index:10;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--void);}
+.fs-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 80%,rgba(155,47,8,.28) 0%,transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(224,92,26,.18) 0%,transparent 40%);}
+.fs-lines{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(224,92,26,.025) 79px,rgba(224,92,26,.025) 80px);}
+.fs-inner{position:relative;z-index:2;text-align:center;padding:4rem;max-width:1000px;}
+.fs-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,5.5rem);font-weight:300;line-height:1.1;color:transparent;-webkit-text-stroke:1px rgba(232,223,208,.45);letter-spacing:-.01em;margin-bottom:2rem;animation:gtext 4s ease-in-out infinite;}
+@keyframes gtext{0%,100%{-webkit-text-stroke:1px rgba(232,223,208,.38);}50%{-webkit-text-stroke:1px rgba(232,223,208,.75);}}
+.fs-quote em{-webkit-text-stroke:1px var(--fire);font-style:italic;}
+.fs-attr{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;color:var(--ember);}
+
+/* PRACTICE */
+.practice{background:var(--void);padding:10rem 4rem;position:relative;z-index:10;}
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(224,92,26,.055);margin-top:5rem;}
+.pc{background:var(--void);padding:3.5rem 3rem;position:relative;overflow:hidden;transition:background .5s,transform .4s;cursor:default;}
+.pc:hover{background:var(--deep);transform:translateY(-6px);z-index:2;}
+.pc-bgn{position:absolute;bottom:-1.5rem;right:-.5rem;font-family:'Cinzel Decorative',serif;font-size:7rem;color:rgba(224,92,26,.045);line-height:1;pointer-events:none;transition:color .5s;}
+.pc:hover .pc-bgn{color:rgba(224,92,26,.08);}
+.pc::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:1px;background:linear-gradient(90deg,var(--ember),var(--blaze),var(--spark));transform:scaleX(0);transform-origin:left;transition:transform .5s ease;}
+.pc:hover::after{transform:scaleX(1);}
+.pc-num{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.4em;color:var(--ember);margin-bottom:2rem;text-transform:uppercase;}
+.pc-ttl{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:500;color:var(--parchment);margin-bottom:1rem;line-height:1.25;}
+.pc-txt{font-size:.88rem;color:var(--dust);line-height:1.9;font-weight:300;}
+.pc-txt em{color:var(--bone);font-style:italic;}
+
+/* CLOSING */
+.closing{background:var(--deep);padding:12rem 4rem;text-align:center;position:relative;z-index:10;overflow:hidden;border-top:1px solid rgba(224,92,26,.1);}
+.closing::before{content:'ॐ';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:40vw;color:rgba(224,92,26,.02);font-family:serif;line-height:1;pointer-events:none;}
+.cl-om{font-size:4rem;color:var(--ember);opacity:.55;margin-bottom:2rem;font-family:serif;}
+.cl-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,4vw,4.2rem);font-weight:300;font-style:italic;color:var(--cream);line-height:1.2;max-width:800px;margin:0 auto 2.5rem;position:relative;z-index:1;}
+.cl-body{max-width:500px;margin:0 auto 3rem;font-size:.95rem;color:var(--mist);line-height:1.9;position:relative;z-index:1;}
+.cl-line{width:1px;height:100px;background:linear-gradient(to bottom,var(--ember),transparent);margin:3rem auto;}
+.cl-btn{display:inline-flex;align-items:center;gap:2rem;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--cream);text-decoration:none;border:1px solid rgba(224,92,26,.3);padding:1.2rem 3rem;transition:all .5s;position:relative;overflow:hidden;z-index:1;}
+.cl-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(224,92,26,.14),transparent);transform:translateX(-100%);transition:transform .4s ease;}
+.cl-btn:hover::before{transform:translateX(0);}
+.cl-btn:hover{border-color:var(--fire);}
+
+/* FOOTER */
+footer{background:var(--void);border-top:1px solid rgba(224,92,26,.07);padding:3rem 4rem;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10;}
+.f-logo{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.5em;color:var(--ember);text-transform:uppercase;}
+.f-txt{font-size:.78rem;color:var(--ash);font-style:italic;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease;}
+.rv.lft{transform:translateX(-28px);}
+.rv.vis{opacity:1;transform:none;}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}.d5{transition-delay:.5s;}.d6{transition-delay:.6s;}
+
+@media(max-width:900px){
+  nav{padding:1.5rem 2rem;}
+  .nav-links{display:none;}
+  .h-content{padding:0 2rem 0 4rem;}
+  .h-title .l2{padding-left:1rem;}
+  .h-title .l3{padding-left:0;}
+  .quotes,.teachings,.glossary,.practice,.closing{padding:6rem 2rem;}
+  .pq{padding:6rem 2rem;}
+  .q-grid,.g-grid,.p-grid{grid-template-columns:1fr;}
+  .qc.feat{grid-column:span 1;}
+  .t-inner{grid-template-columns:1fr;gap:3rem;}
+  .t-sticky{position:relative;top:auto;}
+  .fs{height:auto;padding:8rem 2rem;}
+  footer{flex-direction:column;gap:1rem;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="fc"></canvas>
+
+<nav>
+  <a href="#" class="nav-logo">Marana · मरण</a>
+  <ul class="nav-links">
+    <li><a href="#sutras">Sutras</a></li>
+    <li><a href="#teachings">Teachings</a></li>
+    <li><a href="#glos">Glossary</a></li>
+    <li><a href="#sadhana">Sadhana</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="h-bg">मृत्यु</div>
+  <div class="h-glow"></div>
+  <div class="h-rule"></div>
+  <div class="h-content">
+    <div class="h-eye">A Spiritual Compendium · 001</div>
+    <h1 class="h-title">
+      <span class="l1">Death is not</span>
+      <span class="l2">the end.</span>
+      <span class="l3">It is the most profound doorway a being can cross — and Sadhguru insists it need not be crossed in ignorance.</span>
+    </h1>
+  </div>
+  <div class="h-btm">
+    <div class="h-scroll"><span class="sl"></span>Descend</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ti on">Death is life in its most intense form</span><span class="ts-sep">✦</span>
+    <span class="ti">मृत्युर्जगतः</span><span class="ts-sep">✦</span>
+    <span class="ti on">To embrace death is to finally live</span><span class="ts-sep">✦</span>
+    <span class="ti">Mahasamadhi</span><span class="ts-sep">✦</span>
+    <span class="ti on">Fear of death is avoidance of life</span><span class="ts-sep">✦</span>
+    <span class="ti">Kalabhairava</span><span class="ts-sep">✦</span>
+    <span class="ti on">The bubble wears thin toward liberation</span><span class="ts-sep">✦</span>
+    <span class="ti">ॐ नमः शिवाय</span><span class="ts-sep">✦</span>
+    <span class="ti on">Death is not the opposite of life</span><span class="ts-sep">✦</span>
+    <span class="ti">Prarabdha</span><span class="ts-sep">✦</span>
+    <!-- duplicate for loop -->
+    <span class="ti on">Death is life in its most intense form</span><span class="ts-sep">✦</span>
+    <span class="ti">मृत्युर्जगतः</span><span class="ts-sep">✦</span>
+    <span class="ti on">To embrace death is to finally live</span><span class="ts-sep">✦</span>
+    <span class="ti">Mahasamadhi</span><span class="ts-sep">✦</span>
+    <span class="ti on">Fear of death is avoidance of life</span><span class="ts-sep">✦</span>
+    <span class="ti">Kalabhairava</span><span class="ts-sep">✦</span>
+    <span class="ti on">The bubble wears thin toward liberation</span><span class="ts-sep">✦</span>
+    <span class="ti">ॐ नमः शिवाय</span><span class="ts-sep">✦</span>
+    <span class="ti on">Death is not the opposite of life</span><span class="ts-sep">✦</span>
+    <span class="ti">Prarabdha</span>
+  </div>
+</div>
+
+<!-- QUOTES -->
+<section class="quotes" id="sutras">
+  <div class="s-lbl rv">From the book</div>
+  <h2 class="s-ttl rv d1">Words that <em>dissolve</em><br>the oldest fear</h2>
+  <div class="q-grid" style="margin-top:5rem;">
+    <div class="qc feat rv">
+      <p class="qt">If you are afraid of death, you will only avoid life; you cannot avoid death. One who does not embrace death will not know life at all. The river always happens between two banks — if the left bank disappears, the river also disappears. Life is death, and death is life; they are not different.</p>
+      <div class="qth">On Life &amp; Death · Chapter 1</div>
+    </div>
+    <div class="qc rv d1">
+      <p class="qt">Death is in fact life in a very intense form. Moments of danger are moments when you experience both life and death together at the same time.</p>
+      <div class="qth">On Intensity · Ch. 1</div>
+    </div>
+    <div class="qc rv d1">
+      <p class="qt">If I have to die today, it is okay with me. Only then can I step out and live. Otherwise, I cannot live.</p>
+      <div class="qth">On Surrender · Ch. 1</div>
+    </div>
+    <div class="qc rv d2">
+      <p class="qt">The only safe place on the planet is your grave. Nothing happens there. The moment you seek security, you become death-oriented.</p>
+      <div class="qth">On Security · Ch. 1</div>
+    </div>
+    <div class="qc rv d3">
+      <p class="qt">Death does not need your assistance. It is super-efficient. Life, on the other hand, needs all your attention and all your efforts.</p>
+      <div class="qth">On Effort · Ch. 1</div>
+    </div>
+    <div class="qc rv d2">
+      <p class="qt">What you are calling life right now is like soap bubbles being blown. The entire Yogic process is to wear this bubble thin, so that when it bursts, nothing is left — moving from the bondage of existence to the freedom of non-existence.</p>
+      <div class="qth">On Liberation · Ch. 2</div>
+    </div>
+  </div>
+</section>
+
+<!-- PULLQUOTE -->
+<div class="pq">
+  <div class="pq-inner rv">
+    <div class="pq-orn">"</div>
+    <p class="pq-txt">Our aliveness is a very brief happening —<br>but we shall be dead for a <em>very long time.</em></p>
+    <div class="pq-att">Sadhguru · Death: An Inside Story</div>
+  </div>
+</div>
+
+<!-- TEACHINGS -->
+<section class="teachings" id="teachings">
+  <div class="t-inner">
+    <div class="t-sticky">
+      <div class="s-lbl rv lft">Yogic Architecture</div>
+      <h2 class="t-sticky-ttl rv lft d1">The inner<br><em>mechanics</em><br>of dying</h2>
+      <p class="t-sticky-body rv lft d2">Sadhguru draws not from scripture alone but from direct inner experience, decoding what most traditions leave in mystery.</p>
+    </div>
+    <div class="t-list">
+      <div class="t-item rv">
+        <div class="t-num">01</div>
+        <div>
+          <h3 class="t-ttl">The Bubble of Existence</h3>
+          <p class="t-txt">Life is a soap bubble of consciousness — <em>prana holding a temporary form.</em> The Yogic process wears the bubble thin deliberately. When it dissolves, what remains is not nothing. It is everything: the freedom of non-existence, Nirvana.</p>
+        </div>
+      </div>
+      <div class="t-item rv d1">
+        <div class="t-num">02</div>
+        <div>
+          <h3 class="t-ttl">Memory, Energy, and Time</h3>
+          <p class="t-txt">Three forces govern every life: the information you carry (karma), the energy allotted for this birth, and the river of time. <em>Mastery of information</em> gives mastery over life's quality. Only one who masters time — Kalabhairava — can choose the moment of death.</p>
+        </div>
+      </div>
+      <div class="t-item rv d2">
+        <div class="t-num">03</div>
+        <div>
+          <h3 class="t-ttl">Sanchita and Prarabdha</h3>
+          <p class="t-txt">Your entire karmic warehouse across all lifetimes is Sanchita Karma. Nature draws from it each birth — this allocation is Prarabdha. The spiritual path is to <em>put life on fast forward:</em> finish in one lifetime what might require ten reincarnations.</p>
+        </div>
+      </div>
+      <div class="t-item rv d3">
+        <div class="t-num">04</div>
+        <div>
+          <h3 class="t-ttl">The Chakra Gateways</h3>
+          <p class="t-txt">At death, prana withdraws through specific gateways — the chakras. The point of exit determines what follows. <em>Mahasamadhi</em> is the voluntary departure through the highest gateway — the crown — a final act of perfect mastery.</p>
+        </div>
+      </div>
+      <div class="t-item rv d4">
+        <div class="t-num">05</div>
+        <div>
+          <h3 class="t-ttl">The Eight Layers of Memory</h3>
+          <p class="t-txt">Elemental, Atomic, Evolutionary, Genetic, Karmic, Unconscious, Subconscious, and Conscious Memory — eight accumulations that form the software of who you are. <em>Death does not erase them.</em> They reconfigure, waiting for the next form.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIRE QUOTE -->
+<div class="fs">
+  <div class="fs-bg"></div>
+  <div class="fs-lines"></div>
+  <div class="fs-inner rv">
+    <p class="fs-quote">Stagnation is death.<br>If new possibilities don't arise<br>within you — you are <em>living dead.</em></p>
+    <div class="fs-attr">— Sadhguru · Death: An Inside Story, Chapter 1</div>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<section class="glossary" id="glos">
+  <div class="s-lbl rv">Yogic Lexicon</div>
+  <h2 class="s-ttl rv d1">The <em>language</em> of<br>the <strong>beyond</strong></h2>
+  <div class="g-grid">
+    <div class="gi rv">
+      <div class="gi-san">महा</div>
+      <div class="gi-name">Mahasamadhi</div>
+      <div class="gi-orig">Advaita Vedanta · Yogic</div>
+      <p class="gi-desc">The <em>voluntary, conscious departure</em> from the body by a fully realized yogi. Not passive death — the ultimate act of mastery. The yogi chooses the exact moment and point of exit, demonstrating that death need not be an accident of nature.</p>
+    </div>
+    <div class="gi rv d1">
+      <div class="gi-san">प्र</div>
+      <div class="gi-name">Prarabdha Karma</div>
+      <div class="gi-orig">Vedantic Tradition</div>
+      <p class="gi-desc">The portion of your total karmic warehouse <em>allocated for this lifetime.</em> What must be experienced, expressed, and in doing so, released. Nature's way of handling the overwhelmingly complex in manageable installments.</p>
+    </div>
+    <div class="gi rv d2">
+      <div class="gi-san">पञ्च</div>
+      <div class="gi-name">Pancha Prana</div>
+      <div class="gi-orig">Tantric · Yogic</div>
+      <p class="gi-desc">Five vital energy currents sustaining the body-mind. At death, these <em>withdraw in sequence,</em> each departing in its own time, until the final breath extinguishes the last of them and the form dissolves.</p>
+    </div>
+    <div class="gi rv d3">
+      <div class="gi-san">काल</div>
+      <div class="gi-name">Kalabhairava</div>
+      <div class="gi-orig">Shaiva Tantra</div>
+      <p class="gi-desc">The aspect of Shiva as <em>absolute master of time.</em> Adiyogi took charge of time only in the highest states. The most elusive and final mastery a being can achieve — transcending even the relentless river that governs all existence.</p>
+    </div>
+    <div class="gi rv d4">
+      <div class="gi-san">ऋण</div>
+      <div class="gi-name">Runanubandha</div>
+      <div class="gi-orig">Isha · Tantric</div>
+      <p class="gi-desc">The invisible <em>web of karmic debt</em> binding souls together across lifetimes. After-death rituals in the Isha tradition dissolve these ties, freeing both the living and the departed from unresolved obligations.</p>
+    </div>
+    <div class="gi rv d5">
+      <div class="gi-san">निर्</div>
+      <div class="gi-name">Nirvana</div>
+      <div class="gi-orig">Yogic · Buddhist</div>
+      <p class="gi-desc">The extinguishing of the flame. Not annihilation — the <em>dissolution of the limited self</em> into the limitless. Moving from the bondage of existence into the freedom of non-existence. The bubble wears thin and bursts, leaving nothing — and everything.</p>
+    </div>
+    <div class="gi rv">
+      <div class="gi-san">संचित</div>
+      <div class="gi-name">Sanchita Karma</div>
+      <div class="gi-orig">Vedantic</div>
+      <p class="gi-desc">The entire accumulated warehouse of karmic impressions across <em>all lifetimes.</em> The spiritual path tears open the whole warehouse and burns through it consciously, arriving at liberation in a single incarnation rather than across many.</p>
+    </div>
+    <div class="gi rv d1">
+      <div class="gi-san">वान</div>
+      <div class="gi-name">Vanaprastha</div>
+      <div class="gi-orig">Vedic Ashrama System</div>
+      <p class="gi-desc">The forest-dweller stage — a <em>conscious withdrawal</em> from worldly roles and ambitions, a preparation for the great departure. Sadhguru calls it the wisdom of knowing when to let go of everything you have accumulated.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="practice" id="sadhana">
+  <div class="s-lbl rv">Sadhana</div>
+  <h2 class="s-ttl rv d1">Practices for<br><em>conscious</em> living</h2>
+  <div class="p-grid">
+    <div class="pc rv">
+      <div class="pc-bgn">01</div>
+      <div class="pc-num">Practice · 01</div>
+      <h3 class="pc-ttl">Daily Mortality Awareness</h3>
+      <p class="pc-txt">Begin each morning holding the awareness that today could be your last. Not as morbid dread — as <em>profound liberation.</em> It strips every petty concern and focuses the entire day to its essential purpose. From here alone is genuine aliveness possible.</p>
+    </div>
+    <div class="pc rv d1">
+      <div class="pc-bgn">02</div>
+      <div class="pc-num">Practice · 02</div>
+      <h3 class="pc-ttl">Exhaust the Physical</h3>
+      <p class="pc-txt">Each being arrives with a finite energy allocation for physical activity. <em>Exhaust it daily and consciously</em> through intense labor, movement, or sadhana. When the physical need to move is satisfied, the body settles naturally into stillness without effort.</p>
+    </div>
+    <div class="pc rv d2">
+      <div class="pc-bgn">03</div>
+      <div class="pc-num">Practice · 03</div>
+      <h3 class="pc-ttl">Shoonya — The Inner Void</h3>
+      <p class="pc-txt">Sadhguru's practice of experiencing <em>deathlike stillness</em> while fully alive. Initiated in residential programmes as "The Way of Effortless Living." What the practitioner feared as annihilation reveals itself as the deepest rest possible.</p>
+    </div>
+    <div class="pc rv d3">
+      <div class="pc-bgn">04</div>
+      <div class="pc-num">Practice · 04</div>
+      <h3 class="pc-ttl">Karma Dissolution</h3>
+      <p class="pc-txt">Act without identifying with the actor. Karma is not fate — it is software, and <em>software can be rewritten.</em> Every conscious action either adds to or subtracts from the accumulated load you carry toward death and beyond it.</p>
+    </div>
+    <div class="pc rv d4">
+      <div class="pc-bgn">05</div>
+      <div class="pc-num">Practice · 05</div>
+      <h3 class="pc-ttl">Assistance for the Dying</h3>
+      <p class="pc-txt">Specific Isha processes prepare both the dying and their companions. The <em>quality of the final moments</em> determines the point of exit — which chakra prana departs through — and shapes the nature of what follows death entirely.</p>
+    </div>
+    <div class="pc rv d5">
+      <div class="pc-bgn">06</div>
+      <div class="pc-num">Practice · 06</div>
+      <h3 class="pc-ttl">Kalabhairava Karma</h3>
+      <p class="pc-txt">An Isha after-death ritual that dissolves the <em>Runanubandha</em> — the web of unresolved karmic debt between the living and the departed. It facilitates graceful release for disembodied souls still entangled in earthly connections.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing">
+  <div class="cl-om">ॐ</div>
+  <h2 class="cl-ttl rv">To know your mortality fully<br>is to finally begin to live.</h2>
+  <div class="cl-line"></div>
+  <p class="cl-body rv d1">This compendium draws from Sadhguru's <em>Death: An Inside Story</em> and the living Yogic tradition — not to create dread, but to offer the lens through which death becomes a teacher, and life becomes luminous.</p>
+  <div class="rv d2"><a href="#sutras" class="cl-btn">Return to the beginning</a></div>
+</section>
+
+<footer>
+  <div class="f-logo">Marana · मरण · A Spiritual Compendium</div>
+  <div class="f-txt">Teachings drawn from Sadhguru's Death: An Inside Story · Penguin Ananda</div>
+</footer>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=window.innerWidth/2,my=window.innerHeight/2,rx=mx,ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*.08;ry+=(my-ry)*.08;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+document.querySelectorAll('a,.qc,.t-item,.pc,.gi').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';ring.style.width='55px';ring.style.height='55px';ring.style.opacity='.3';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='36px';ring.style.height='36px';ring.style.opacity='1';});
+});
+
+/* FIRE */
+const canvas=document.getElementById('fc');
+const ctx=canvas.getContext('2d');
+function rsz(){canvas.width=window.innerWidth;}rsz();
+window.addEventListener('resize',rsz);
+class P{
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*canvas.width;this.y=canvas.height+10;
+    this.vx=(Math.random()-.5)*.9;this.vy=-(Math.random()*2+.7);
+    this.life=1;this.decay=Math.random()*.009+.004;
+    this.sz=Math.random()*3+.8;
+    const c=Math.random();
+    this.col=c<.3?'rgba(155,47,8,':c<.6?'rgba(196,64,21,':c<.85?'rgba(224,92,26,':'rgba(240,120,40,';
+  }
+  tick(){
+    this.x+=this.vx;this.y+=this.vy;
+    this.vx+=(Math.random()-.5)*.05;
+    this.life-=this.decay;this.sz*=.996;
+    if(this.life<=0||this.sz<.3)this.reset();
+  }
+  draw(){
+    ctx.beginPath();ctx.arc(this.x,this.y,this.sz,0,Math.PI*2);
+    ctx.fillStyle=this.col+this.life+')';ctx.fill();
+  }
+}
+const parts=Array.from({length:220},()=>new P());
+(function af(){ctx.clearRect(0,0,canvas.width,canvas.height);parts.forEach(p=>{p.tick();p.draw();});requestAnimationFrame(af);})();
+
+/* REVEAL */
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');});},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* HERO PARALLAX */
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const bg=document.querySelector('.h-bg');if(bg)bg.style.transform=`translate(-50%,calc(-50% + ${y*.3}px))`;
+  const gl=document.querySelector('.h-glow');if(gl)gl.style.transform=`translate(-50%,calc(-50% + ${y*.2}px))`;
+});
+</script>
+</body>
+</html>
